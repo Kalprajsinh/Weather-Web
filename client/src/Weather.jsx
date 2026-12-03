@@ -21,9 +21,39 @@ const Weather = () => {
         fetchWeatherData();
       }, []);
       
+    const getWeatherByLocation = () => {
+        if (!navigator.geolocation) {
+            setError('Geolocation is not supported by your browser.');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const { latitude, longitude } = position.coords;
+                setCity(`${latitude},${longitude}`);
+                getWeatherWithQuery(`${latitude},${longitude}`);
+            },
+            (err) => {
+                console.error(err);
+                setError('Could not get your location. Please try again.');
+            }
+        );
+    };
+
     const getWeather = async () => {
         try {
             const response = await axios.get(`http://localhost:3000/weather/${city}`);
+            setWeatherData(response.data);
+            setError('');
+        } catch (err) {
+            console.error(err);
+            setError('Could not fetch weather data. Please try again.');
+            setWeatherData(null);
+        }
+    };
+
+    const getWeatherWithQuery = async (query) => {
+        try {
+            const response = await axios.get(`http://localhost:3000/weather/${query}`);
             setWeatherData(response.data);
             setError('');
         } catch (err) {
@@ -50,6 +80,7 @@ const Weather = () => {
                         <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
                         </svg> 
                     </button>
+                    <button className='w-1/4 p-3 font-semibold pl-3 outline-none text-white bg-gray-700 ml-2 rounded' onClick={getWeatherByLocation}>Use my location</button>
 
                     <p className=' text-white pt-24'>
                      {error && <p className=' text-xl font-bold'>{error}</p>}
