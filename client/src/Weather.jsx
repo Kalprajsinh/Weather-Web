@@ -5,6 +5,7 @@ const Weather = () => {
     const [city, setCity] = useState('');
     const [weatherData, setWeatherData] = useState(null);
     const [error, setError] = useState('');
+    const [searchHint, setSearchHint] = useState('');
 
     useEffect(() => {
         const fetchWeatherData = async () => {
@@ -21,9 +22,17 @@ const Weather = () => {
         fetchWeatherData();
       }, []);
       
-    const getWeather = async () => {
+    const getWeather = async (event) => {
+        event.preventDefault();
+        const trimmedCity = city.trim();
+        if (!trimmedCity) {
+            setSearchHint('Please enter a city name');
+            return;
+        }
+
+        setSearchHint('');
         try {
-            const response = await axios.get(`http://localhost:3000/weather/${city}`);
+            const response = await axios.get(`http://localhost:3000/weather/${encodeURIComponent(trimmedCity)}`);
             setWeatherData(response.data);
             setError('');
         } catch (err) {
@@ -40,18 +49,25 @@ const Weather = () => {
 
             <div className='flex w-full h-full'>
                 <div className=' w-1/2 content-start pt-24 px-28'>
+                    <form onSubmit={getWeather}>
                     <input
                     className=' p-3 w-11/12 font-semibold text-base bg-inherit text-white border-b-2 placeholder-gray-400 focus:border-black-500 outline-none'
                     type="text"
                     value={city}
-                    onChange={(e) => setCity(e.target.value)}
+                    onChange={(e) => {
+                        setCity(e.target.value);
+                        setSearchHint('');
+                    }}
+                    aria-label="City"
                     placeholder="Enter city" />
-                    <button className='w-1/12 p-3 font-semibold pl-3 outline-none' onClick={getWeather}><svg xmlns="http://www.w3.org/2000/svg" fill="white" className="bi bi-search size-6" viewBox="0 0 16 16" type='submit'>
+                    <button type="submit" aria-label="Search" className='w-1/12 p-3 font-semibold pl-3 outline-none'><svg xmlns="http://www.w3.org/2000/svg" fill="white" className="bi bi-search size-6" viewBox="0 0 16 16">
                         <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
                         </svg> 
                     </button>
+                    </form>
+                    {searchHint && <p className='text-white text-xl font-bold' role="status">{searchHint}</p>}
 
-                    <p className=' text-white pt-24'>
+                    <div className=' text-white pt-24'>
                      {error && <p className=' text-xl font-bold'>{error}</p>}
                      {weatherData && (
                         <div className='w-full'>
@@ -62,7 +78,7 @@ const Weather = () => {
                         </div>
                         </div>
                         )}
-                    </p>
+                    </div>
                 </div>
                 <div className=' text-white w-1/2 bg-black bg-opacity-45'>
                  {weatherData && (

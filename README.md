@@ -7,6 +7,7 @@ A modern and responsive weather application built with React that provides detai
 ## Features
 
 - Real-time weather data fetching
+- Search for a city by pressing Enter or clicking the search icon; blank searches show a hint.
 - Detailed weather information including:
   - Temperature (°C/°F)
   - Feels like temperature
